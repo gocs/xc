@@ -1,4 +1,4 @@
-# Simple Compressor (JUCE VST3)
+# xc (JUCE VST3)
 
 A minimal from-scratch compressor plugin with:
 - **Threshold** knob (-60 dB to 0 dB)
@@ -29,7 +29,7 @@ This can't be compiled/tested inside this sandbox (no audio plugin toolchain
 or DAW here), so build it on your own machine:
 
 1. Install a C++ compiler + CMake (3.22+).
-2. From the `SimpleCompressor/` folder:
+2. From the project root:
    ```bash
    cmake -B build
    cmake --build build --config Release
@@ -41,11 +41,11 @@ or DAW here), so build it on your own machine:
    cmake -B build -DJUCE_DIR=../JUCE
    cmake --build build --config Release
    ```
-3. Find the built plugin under `build/SimpleCompressor_artefacts/Release/`:
-   - `VST3/Simple Compressor.vst3` — drop into your VST3 plugins folder
+3. Find the built plugin under `build/xc_artefacts/Release/`:
+   - `VST3/xc.vst3` — drop into your VST3 plugins folder
      (e.g. `~/.vst3` on Linux, `/Library/Audio/Plug-Ins/VST3` on macOS,
      `C:\Program Files\Common Files\VST3` on Windows).
-   - `Standalone/Simple Compressor` — runs on its own for quick testing
+   - `Standalone/xc` — runs on its own for quick testing
      without a DAW.
 
 ## Extending it

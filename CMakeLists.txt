@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(SimpleCompressor VERSION 1.0.0)
+project(xc VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,12 +23,12 @@ else()
     add_subdirectory(${JUCE_DIR} JUCE)
 endif()
 
-juce_add_plugin(SimpleCompressor
+juce_add_plugin(xc
     COMPANY_NAME "YourCompany"
     PLUGIN_MANUFACTURER_CODE Ycmp
-    PLUGIN_CODE Scmp
+    PLUGIN_CODE Xcmp
     FORMATS VST3 Standalone
-    PRODUCT_NAME "Simple Compressor"
+    PRODUCT_NAME "xc"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
@@ -37,18 +37,18 @@ juce_add_plugin(SimpleCompressor
     VST3_CATEGORIES "Fx" "Dynamics"
 )
 
-target_sources(SimpleCompressor PRIVATE
+target_sources(xc PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
 )
 
-target_compile_definitions(SimpleCompressor PUBLIC
+target_compile_definitions(xc PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
 )
 
-target_link_libraries(SimpleCompressor PRIVATE
+target_link_libraries(xc PRIVATE
     juce::juce_audio_utils
     juce::juce_dsp
     juce::juce_audio_processors
