@@ -31,7 +31,8 @@ or DAW here), so build it on your own machine:
 1. Install a C++ compiler + CMake (3.22+).
 2. From the project root:
    ```bash
-   cmake -B build
+   cmake -B build -S .
+   # ln -s build/compile_commands.json . # and restart llvm/clangd extension lsp
    cmake --build build --config Release
    ```
    The first configure will fetch JUCE via `FetchContent` (needs internet).
