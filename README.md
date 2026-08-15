@@ -1,11 +1,13 @@
 # xc (JUCE VST3)
 
+![xc](docs/xc.png)
+
 A minimal from-scratch compressor plugin with:
 - **Threshold** knob (-60 dB to 0 dB)
 - **Ratio** knob (1:1 to 20:1)
 - **Dry/Wet** knob (0–100%)
 - **Mode switch**: Downward (default) vs Upward compression
-- **Live waveform scope** (`juce::AudioVisualiserComponent`) showing the post-processing (wet/dry-blended) output
+- **Live waveform scope** showing the post-processing (wet/dry-blended) output
 
 ## How the DSP works
 
