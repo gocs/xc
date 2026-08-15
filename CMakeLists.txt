@@ -25,9 +25,9 @@ else()
 endif()
 
 juce_add_plugin(xc
-    COMPANY_NAME "YourCompany"
-    PLUGIN_MANUFACTURER_CODE Ycmp
-    PLUGIN_CODE Xcmp
+    COMPANY_NAME "gocsau"
+    PLUGIN_MANUFACTURER_CODE Gocs
+    PLUGIN_CODE Gocs
     FORMATS VST3 Standalone
     PRODUCT_NAME "xc"
     IS_SYNTH FALSE

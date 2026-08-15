@@ -2,14 +2,15 @@
 
 #include "PluginProcessor.h"
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_audio_utils/juce_audio_utils.h> // juce::AudioVisualiserComponent
 
 //==============================================================================
 class XcAudioProcessorEditor : public juce::AudioProcessorEditor,
-                                              private juce::Timer
+                                private juce::Timer
 {
 public:
     explicit XcAudioProcessorEditor (XcAudioProcessor&);
-    ~XcAudioProcessorEditor() override = default;
+    ~XcAudioProcessorEditor() override;
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -17,11 +18,13 @@ public:
 private:
     void timerCallback() override;
 
-    XcAudioProcessor& processor;
+    XcAudioProcessor& audioProcessor;
 
     juce::Slider thresholdSlider, ratioSlider, mixSlider;
     juce::Label  thresholdLabel, ratioLabel, mixLabel, modeLabel, gainReductionLabel;
     juce::ToggleButton modeSwitch { "Upward" };
+
+    juce::AudioVisualiserComponent visualiser { 2 }; // stereo
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;

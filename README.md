@@ -5,6 +5,7 @@ A minimal from-scratch compressor plugin with:
 - **Ratio** knob (1:1 to 20:1)
 - **Dry/Wet** knob (0–100%)
 - **Mode switch**: Downward (default) vs Upward compression
+- **Live waveform scope** (`juce::AudioVisualiserComponent`) showing the post-processing (wet/dry-blended) output
 
 ## How the DSP works
 
@@ -34,6 +35,7 @@ or DAW here), so build it on your own machine:
    cmake -B build -S .
    # ln -s build/compile_commands.json . # and restart llvm/clangd extension lsp
    cmake --build build --config Release
+   cp -R build/xc_artefacts/VST3/xc.vst3 ~/localhost/vsttmp
    ```
    The first configure will fetch JUCE via `FetchContent` (needs internet).
    If you'd rather use a local JUCE checkout:

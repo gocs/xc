@@ -17,7 +17,7 @@ namespace
 
 //==============================================================================
 XcAudioProcessorEditor::XcAudioProcessorEditor (XcAudioProcessor& p)
-    : AudioProcessorEditor (&p), processor (p)
+    : AudioProcessorEditor (&p), audioProcessor (p)
 {
     setupRotary (thresholdSlider, thresholdLabel, "Threshold", *this);
     setupRotary (ratioSlider,     ratioLabel,     "Ratio",     *this);
@@ -31,17 +31,34 @@ XcAudioProcessorEditor::XcAudioProcessorEditor (XcAudioProcessor& p)
     addAndMakeVisible (modeSwitch);
 
     gainReductionLabel.setJustificationType (juce::Justification::centred);
-    gainReductionLabel.setFont (juce::Font (14.0f));
+    gainReductionLabel.setFont (juce::Font (juce::FontOptions().withHeight (14.0f)));
     addAndMakeVisible (gainReductionLabel);
 
-    auto& apvts = processor.apvts;
+    auto& apvts = audioProcessor.apvts;
     thresholdAttachment = std::make_unique<SliderAttachment> (apvts, ParamIDs::threshold, thresholdSlider);
     ratioAttachment     = std::make_unique<SliderAttachment> (apvts, ParamIDs::ratio, ratioSlider);
     mixAttachment       = std::make_unique<SliderAttachment> (apvts, ParamIDs::mix, mixSlider);
     modeAttachment      = std::make_unique<ButtonAttachment> (apvts, ParamIDs::mode, modeSwitch);
 
-    setSize (420, 260);
+    visualiser.setBufferSize (256);
+    visualiser.setSamplesPerBlock (32);
+    visualiser.setColours (juce::Colours::black, juce::Colour (0xff5cd6a0));
+    visualiser.setRepaintRate (30);
+    addAndMakeVisible (visualiser);
+
+    // Give the processor a raw pointer so it can push post-processing audio
+    // into the scope directly from the audio thread. Cleared in the destructor.
+    audioProcessor.setVisualiser (&visualiser);
+
+    setSize (420, 380);
     startTimerHz (15);
+}
+
+XcAudioProcessorEditor::~XcAudioProcessorEditor()
+{
+    // Must happen before this component (and the visualiser) is destroyed —
+    // the audio thread could otherwise call pushBuffer() on a dangling pointer.
+    audioProcessor.setVisualiser (nullptr);
 }
 
 void XcAudioProcessorEditor::paint (juce::Graphics& g)
@@ -49,7 +66,7 @@ void XcAudioProcessorEditor::paint (juce::Graphics& g)
     g.fillAll (juce::Colour (0xff2b2b2b));
 
     g.setColour (juce::Colours::white);
-    g.setFont (juce::Font (20.0f, juce::Font::bold));
+    g.setFont (juce::Font (juce::FontOptions().withHeight (20.0f).withStyle ("Bold")));
     g.drawFittedText ("xc", getLocalBounds().removeFromTop (36),
                        juce::Justification::centred, 1);
 }
@@ -80,12 +97,15 @@ void XcAudioProcessorEditor::resized()
 
     area.removeFromTop (8);
     gainReductionLabel.setBounds (area.removeFromTop (24));
+
+    area.removeFromTop (8);
+    visualiser.setBounds (area.removeFromTop (100));
 }
 
 void XcAudioProcessorEditor::timerCallback()
 {
-    const float gainDb = processor.currentGainDb.load();
-    const bool upward = processor.apvts.getRawParameterValue (ParamIDs::mode)->load() > 0.5f;
+    const float gainDb = audioProcessor.currentGainDb.load();
+    const bool upward = audioProcessor.apvts.getRawParameterValue (ParamIDs::mode)->load() > 0.5f;
 
     juce::String text = upward ? "Gain boost: " : "Gain reduction: ";
     text << juce::String (std::abs (gainDb), 1) << " dB";

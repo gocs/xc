@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_audio_utils/juce_audio_utils.h> // juce::AudioVisualiserComponent
 #include <juce_dsp/juce_dsp.h>
 
 //==============================================================================
@@ -86,10 +87,19 @@ public:
     // Latest computed gain reduction/increase in dB, for optional metering in the UI.
     std::atomic<float> currentGainDb { 0.0f };
 
+    /** The editor registers its AudioVisualiserComponent here so processBlock can push
+        post-processing audio into it directly. pushBuffer() on that component is safe
+        to call from the audio thread, so no extra locking/FIFO is needed. The editor
+        MUST clear this (pass nullptr) before it is destroyed, since the audio thread
+        may keep calling processBlock after the editor closes. */
+    void setVisualiser (juce::AudioVisualiserComponent* visualiserToUse) { visualiser = visualiserToUse; }
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
     std::array<EnvelopeFollower, 2> envelopes;
+
+    std::atomic<juce::AudioVisualiserComponent*> visualiser { nullptr };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (XcAudioProcessor)
 };

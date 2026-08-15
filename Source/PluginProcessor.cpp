@@ -1,3 +1,4 @@
+// PluginProcessor.cpp
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
@@ -100,6 +101,11 @@ void XcAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     }
 
     currentGainDb.store (lastGainDb);
+
+    // Feed the post-processing (wet/dry-blended) output into the editor's scope, if open.
+    // pushBuffer() is safe to call from the audio thread.
+    if (auto* vis = visualiser.load())
+        vis->pushBuffer (buffer);
 }
 
 //==============================================================================
